@@ -16,7 +16,7 @@ function showMessage(s,kind=''){const el=$('message');el.textContent=s;el.classN
 function chooseMode(which){
  mode=which; const manual=which==='manual'; $('autoMode').classList.toggle('selected',!manual);$('manualMode').classList.toggle('selected',manual);$('autoMode').setAttribute('aria-pressed',String(!manual));$('manualMode').setAttribute('aria-pressed',String(manual));
  $('manualFields').hidden=!manual;$('modeBadge').textContent=manual?'Manual':'Otomatis';$('modeBadge').classList.toggle('manual',manual);
- $('modeNote').textContent=manual?'Tanggal dan jam laporan dapat dipilih. Foto tetap mencantumkan tanggal laporan dan waktu pengambilan asli dari perangkat.':'Tanggal dan waktu mengikuti jam perangkat. Hari ditentukan otomatis.';
+ $('modeNote').textContent=manual?'Tanggal dan jam laporan dapat dipilih. Foto mencantumkan tanggal laporan. Waktu pengambilan asli dari perangkat tersimpan di data JSON.':'Tanggal dan waktu mengikuti jam perangkat. Hari ditentukan otomatis.';
  if(manual&&!$('reportDate').value){const v=dateInputs();$('reportDate').value=v.date;$('reportTime').value=v.time;}
 }
 $('autoMode').onclick=()=>chooseMode('auto');$('manualMode').onclick=()=>chooseMode('manual');
@@ -169,22 +169,20 @@ async function watermark(raw,meta,map,code){
   text(ctx,meta.mapRequested?'Jaringan / layanan peta':'Peta dinonaktifkan',mapX+mapW/2,mapY+99,13,'#a9bdd1');ctx.textAlign='left';
  }
 
- const x=276,max=708,d=new Date(meta.report.iso),captured=new Date(meta.capturedISO);
+ const x=276,max=708,d=new Date(meta.report.iso);
  text(ctx,'Tanggal laporan: '+dateLabel(d),x,92,23,'#f4f8fc','700');
  text(ctx,timeLabel(d),x,125,34,'#ffffff','700');
- const original='Pengambilan (jam perangkat): '+dateLabel(captured)+' · '+timeLabel(captured);
- ctx.font='400 16px Arial';text(ctx,cut(ctx,original,max),x,146,16,'#d3e0ee','400');
- text(ctx,'LOKASI (PERKIRAAN AREA)',x,165,13,'#a6c8e6','700');
+ text(ctx,'LOKASI (PERKIRAAN AREA)',x,150,13,'#a6c8e6','700');
  ctx.font='600 20px Arial';
  const address=wrap(ctx,meta.address||'Alamat tidak tersedia. Gunakan koordinat.',max,2);
- address.forEach((line,i)=>text(ctx,line,x,185+i*21,20,'#ffffff','600'));
- text(ctx,'Koordinat: '+meta.gps.latitude.toFixed(6)+', '+meta.gps.longitude.toFixed(6),x,227,20,'#ffffff','700');
- text(ctx,'GPS: ± '+Math.round(meta.gps.accuracy)+' m (estimasi)',x,247,17,'#a8f2ce','600');
+ address.forEach((line,i)=>text(ctx,line,x,172+i*21,20,'#ffffff','600'));
+ text(ctx,'Koordinat: '+meta.gps.latitude.toFixed(6)+', '+meta.gps.longitude.toFixed(6),x,217,20,'#ffffff','700');
+ text(ctx,'GPS: ± '+Math.round(meta.gps.accuracy)+' m (estimasi)',x,242,17,'#a8f2ce','600');
  const h=meta.heading;ctx.font='600 17px Arial';
  text(ctx,cut(ctx,h?'Kompas: '+(Math.round(h.deg)%360)+'° '+cardinal(h.deg)+' · '+h.method:'Kompas: tidak tersedia',max),x,268,17,'#f0f5fa','600');
  ctx.fillStyle='rgba(202,224,241,.35)';ctx.fillRect(15,279,970,1);
  text(ctx,'ID FOTO: '+code,15,298,16,'#c1e1fc','700');
- ctx.textAlign='right';text(ctx,'SHA-256 · cek file JSON',985,298,14,'#d1e2f0','600');ctx.textAlign='left';
+ ctx.textAlign='right';text(ctx,'SHA-256 · DATA TERCATAT',985,298,14,'#d1e2f0','600');ctx.textAlign='left';
  ctx.restore();return out;
 }
 
