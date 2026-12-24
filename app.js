@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const TZ='Asia/Pontianak', SPBU='SPBU 64.688.07', COMPANY='PT. TRI ASTAMI PETEOLIUM';
+const TZ='Asia/Pontianak', SPBU='SPBU 64.788.07', COMPANY='PT. TRI ASTAMI PETEOLIUM';
 const MAX_GPS_AGE=30000, MAP_TIMEOUT=8500, TILE_URL='https://tile.openstreetmap.org';
 let lastReverseAt=0;const addressCache=new Map();
 let stream=null, facing='environment', watchId=null, gps=null, heading=null, mode='auto', busy=false, result=null, previewURL=null, installPrompt=null, starting=false, sensorListening=false;
