@@ -142,33 +142,57 @@ function wrap(ctx,s,width,maxLines){
 }
 function boxed(ctx,x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();if(typeof ctx.roundRect==='function')ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill();}
 async function watermark(raw,meta,map,code){
- const W=1000,scale=raw.width/W, photoH=raw.height/scale, panelH=488;
- const out=document.createElement('canvas');out.width=raw.width;out.height=Math.round(raw.height+panelH*scale);const ctx=out.getContext('2d');ctx.drawImage(raw,0,0);ctx.save();ctx.scale(scale,scale);ctx.translate(0,photoH);
- ctx.fillStyle='#121d2c';ctx.fillRect(0,0,W,panelH+2);ctx.fillStyle='#e32e40';ctx.fillRect(0,0,W,7);
- boxed(ctx,22,24,236,57,8,'#ffffff');
- try{const brand=await loadImage('assets/pertamina.svg',false,2000);ctx.drawImage(brand,32,27,216,50);}catch(_){text(ctx,'PERTAMINA',39,62,25,'#15213a','700');}
- text(ctx,SPBU,278,46,28,'#ffffff','700');text(ctx,COMPANY,278,73,21,'#a9bed1','600');
- ctx.fillStyle='#38485a';ctx.fillRect(22,93,956,1);
- const d=new Date(meta.report.iso), captured=new Date(meta.capturedISO);
- text(ctx,dateLabel(d),22,130,27,'#eaf1f7','700');text(ctx,timeLabel(d),22,170,35,'#ffffff','700');
- const badge=meta.report.source==='manual'?'WAKTU LAPORAN MANUAL':'WAKTU OTOMATIS';
- ctx.font='700 17px Arial';const bw=ctx.measureText(badge).width+20;boxed(ctx,978-bw,109,bw,31,7,meta.report.source==='manual'?'#614b29':'#264762');text(ctx,badge,988-bw,130,17,meta.report.source==='manual'?'#ffd091':'#b7dcf7','700');
- text(ctx,'Pengambilan (jam perangkat): '+dateLabel(captured)+' · '+timeLabel(captured),22,199,19,'#aebfd0','400');
- const mapX=22,mapY=218,mapW=310,mapH=221;
- boxed(ctx,mapX,mapY,mapW,mapH,8,'#26384d');
- if(map){ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(mapX,mapY,mapW,mapH,8);else ctx.rect(mapX,mapY,mapW,mapH);ctx.clip();ctx.drawImage(map,mapX,mapY,mapW,mapH);ctx.restore();}
- else{ctx.textAlign='center';text(ctx,'PETA TIDAK TERSEDIA',mapX+mapW/2,mapY+98,17,'#b3c8df','700');text(ctx,meta.mapRequested?'Jaringan / layanan peta':'Peta dinonaktifkan',mapX+mapW/2,mapY+124,15,'#a3b6c9');ctx.textAlign='left';}
- const x=350,max=628;
- text(ctx,'LOKASI (PERKIRAAN AREA)',x,237,15,'#91b4d3','700');
- ctx.font='600 21px Arial';const addLines=wrap(ctx,meta.address||'Alamat tidak tersedia. Gunakan koordinat.',max,3);addLines.forEach((s,i)=>text(ctx,s,x,264+i*23,21,'#ffffff','600'));
- text(ctx,'KOORDINAT',x,341,15,'#91b4d3','700');text(ctx,meta.gps.latitude.toFixed(6)+', '+meta.gps.longitude.toFixed(6),x,368,24,'#ffffff','700');
- text(ctx,'GPS: ± '+Math.round(meta.gps.accuracy)+' m (estimasi)',x,395,19,'#bcebd6','600');
- const h=meta.heading;ctx.font='600 17px Arial';text(ctx,cut(ctx,h?'Kompas: '+(Math.round(h.deg)%360)+'° '+cardinal(h.deg)+' · '+h.method:'Kompas: tidak tersedia',max),x,423,17,'#edf3f8','600');
- ctx.fillStyle='#38485a';ctx.fillRect(22,450,956,1);
- text(ctx,'ID FOTO: '+code,22,476,18,'#b8d9f4','700');
- ctx.textAlign='right';text(ctx,'SHA-256 · cek file JSON',978,476,15,'#9eb0c3','600');ctx.textAlign='left';ctx.restore();
- return out;
+ // Draw the information over the original camera frame, without extending
+ // the canvas. Adjust the watermark size for portrait and landscape photos.
+ const W=1000,H=305,margin=Math.max(3,raw.width*.018);
+ const scale=Math.min((raw.width-2*margin)/W,raw.height*.42/H);
+ const panelWidth=W*scale,panelHeight=H*scale;
+ const left=margin,top=raw.height-margin-panelHeight;
+ const out=document.createElement('canvas');out.width=raw.width;out.height=raw.height;
+ const ctx=out.getContext('2d');ctx.drawImage(raw,0,0);
+ ctx.save();ctx.translate(left,top);ctx.scale(scale,scale);
+ boxed(ctx,0,0,W,H,12,'rgba(9,18,31,0.82)');
+ // A small brand accent stays within the image.
+ boxed(ctx,13,8,974,4,2,'#e52b3b');
+ boxed(ctx,15,19,183,44,6,'#ffffff');
+ try{const brand=await loadImage('assets/pertamina.svg',false,2000);ctx.drawImage(brand,23,22,167,38);}catch(_){text(ctx,'PERTAMINA',24,47,20,'#15213a','700');}
+ text(ctx,SPBU,211,36,24,'#ffffff','700');text(ctx,COMPANY,211,58,18,'#c7daea','600');
+ const manual=meta.report.source==='manual';
+ const badge=manual?'WAKTU LAPORAN MANUAL':'WAKTU OTOMATIS';
+ ctx.font='700 15px Arial';const bw=ctx.measureText(badge).width+17;
+ boxed(ctx,984-bw,23,bw,28,5,manual?'#614b29':'#264762');
+ text(ctx,badge,992-bw,42,15,manual?'#ffd091':'#c5e8ff','700');
+ ctx.fillStyle='rgba(202,224,241,.35)';ctx.fillRect(15,68,970,1);
+
+ const mapX=15,mapY=79,mapW=243,mapH=174;
+ boxed(ctx,mapX,mapY,mapW,mapH,7,'rgba(35,53,74,.95)');
+ if(map){
+  ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(mapX,mapY,mapW,mapH,7);else ctx.rect(mapX,mapY,mapW,mapH);ctx.clip();ctx.drawImage(map,mapX,mapY,mapW,mapH);ctx.restore();
+  ctx.textAlign='center';text(ctx,'© OpenStreetMap contributors',mapX+mapW/2,269,11,'#d7e8f4','500');ctx.textAlign='left';
+ }else{
+  ctx.textAlign='center';text(ctx,'PETA TIDAK TERSEDIA',mapX+mapW/2,mapY+76,15,'#e0ecf7','700');
+  text(ctx,meta.mapRequested?'Jaringan / layanan peta':'Peta dinonaktifkan',mapX+mapW/2,mapY+99,13,'#a9bdd1');ctx.textAlign='left';
+ }
+
+ const x=276,max=708,d=new Date(meta.report.iso),captured=new Date(meta.capturedISO);
+ text(ctx,dateLabel(d),x,92,23,'#f4f8fc','700');
+ text(ctx,timeLabel(d),x,125,34,'#ffffff','700');
+ const original='Pengambilan (jam perangkat): '+dateLabel(captured)+' · '+timeLabel(captured);
+ ctx.font='400 16px Arial';text(ctx,cut(ctx,original,max),x,146,16,'#d3e0ee','400');
+ text(ctx,'LOKASI (PERKIRAAN AREA)',x,165,13,'#a6c8e6','700');
+ ctx.font='600 20px Arial';
+ const address=wrap(ctx,meta.address||'Alamat tidak tersedia. Gunakan koordinat.',max,2);
+ address.forEach((line,i)=>text(ctx,line,x,185+i*21,20,'#ffffff','600'));
+ text(ctx,'Koordinat: '+meta.gps.latitude.toFixed(6)+', '+meta.gps.longitude.toFixed(6),x,227,20,'#ffffff','700');
+ text(ctx,'GPS: ± '+Math.round(meta.gps.accuracy)+' m (estimasi)',x,247,17,'#a8f2ce','600');
+ const h=meta.heading;ctx.font='600 17px Arial';
+ text(ctx,cut(ctx,h?'Kompas: '+(Math.round(h.deg)%360)+'° '+cardinal(h.deg)+' · '+h.method:'Kompas: tidak tersedia',max),x,268,17,'#f0f5fa','600');
+ ctx.fillStyle='rgba(202,224,241,.35)';ctx.fillRect(15,279,970,1);
+ text(ctx,'ID FOTO: '+code,15,298,16,'#c1e1fc','700');
+ ctx.textAlign='right';text(ctx,'SHA-256 · cek file JSON',985,298,14,'#d1e2f0','600');ctx.textAlign='left';
+ ctx.restore();return out;
 }
+
 function saveBlob(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),40000);}
 $('shutter').onclick=async ()=>{
  if(busy||!stream||!freshGPS()){showMessage('GPS belum tersedia atau sudah kedaluwarsa. Perbarui GPS.','error');return;}
