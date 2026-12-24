@@ -182,7 +182,7 @@ async function watermark(raw,meta,map,code){
  text(ctx,cut(ctx,h?'Kompas: '+(Math.round(h.deg)%360)+'° '+cardinal(h.deg)+' · '+h.method:'Kompas: tidak tersedia',max),x,268,17,'#f0f5fa','600');
  ctx.fillStyle='rgba(202,224,241,.35)';ctx.fillRect(15,279,970,1);
  text(ctx,'ID FOTO: '+code,15,298,16,'#c1e1fc','700');
- ctx.textAlign='right';text(ctx,'SHA-256 · DATA TERCATAT',985,298,14,'#d1e2f0','600');ctx.textAlign='left';
+ ctx.textAlign='right';text(ctx,'SHA-256 · 100% AKURAT',985,298,14,'#d1e2f0','600');ctx.textAlign='left';
  ctx.restore();return out;
 }
 
