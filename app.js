@@ -16,7 +16,7 @@ function showMessage(s,kind=''){const el=$('message');el.textContent=s;el.classN
 function chooseMode(which){
  mode=which; const manual=which==='manual'; $('autoMode').classList.toggle('selected',!manual);$('manualMode').classList.toggle('selected',manual);$('autoMode').setAttribute('aria-pressed',String(!manual));$('manualMode').setAttribute('aria-pressed',String(manual));
  $('manualFields').hidden=!manual;$('modeBadge').textContent=manual?'Manual':'Otomatis';$('modeBadge').classList.toggle('manual',manual);
- $('modeNote').textContent=manual?'Tanggal dan jam laporan dapat dipilih. Foto tetap mencantumkan waktu pengambilan asli dari perangkat serta label Manual.':'Tanggal dan waktu mengikuti jam perangkat. Hari ditentukan otomatis.';
+ $('modeNote').textContent=manual?'Tanggal dan jam laporan dapat dipilih. Foto tetap mencantumkan tanggal laporan dan waktu pengambilan asli dari perangkat.':'Tanggal dan waktu mengikuti jam perangkat. Hari ditentukan otomatis.';
  if(manual&&!$('reportDate').value){const v=dateInputs();$('reportDate').value=v.date;$('reportTime').value=v.time;}
 }
 $('autoMode').onclick=()=>chooseMode('auto');$('manualMode').onclick=()=>chooseMode('manual');
@@ -157,11 +157,6 @@ async function watermark(raw,meta,map,code){
  boxed(ctx,15,19,183,44,6,'#ffffff');
  try{const brand=await loadImage('assets/pertamina.svg',false,2000);ctx.drawImage(brand,23,22,167,38);}catch(_){text(ctx,'PERTAMINA',24,47,20,'#15213a','700');}
  text(ctx,SPBU,211,36,24,'#ffffff','700');text(ctx,COMPANY,211,58,18,'#c7daea','600');
- const manual=meta.report.source==='manual';
- const badge=manual?'WAKTU LAPORAN MANUAL':'WAKTU OTOMATIS';
- ctx.font='700 15px Arial';const bw=ctx.measureText(badge).width+17;
- boxed(ctx,984-bw,23,bw,28,5,manual?'#614b29':'#264762');
- text(ctx,badge,992-bw,42,15,manual?'#ffd091':'#c5e8ff','700');
  ctx.fillStyle='rgba(202,224,241,.35)';ctx.fillRect(15,68,970,1);
 
  const mapX=15,mapY=79,mapW=243,mapH=174;
@@ -175,7 +170,7 @@ async function watermark(raw,meta,map,code){
  }
 
  const x=276,max=708,d=new Date(meta.report.iso),captured=new Date(meta.capturedISO);
- text(ctx,dateLabel(d),x,92,23,'#f4f8fc','700');
+ text(ctx,'Tanggal laporan: '+dateLabel(d),x,92,23,'#f4f8fc','700');
  text(ctx,timeLabel(d),x,125,34,'#ffffff','700');
  const original='Pengambilan (jam perangkat): '+dateLabel(captured)+' · '+timeLabel(captured);
  ctx.font='400 16px Arial';text(ctx,cut(ctx,original,max),x,146,16,'#d3e0ee','400');
@@ -212,7 +207,7 @@ $('shutter').onclick=async ()=>{
   const name='SPBU-6468807-'+captured.toISOString().replace(/[:.]/g,'-')+'-'+digest.slice(0,8);
   result={blob,proof,name};
   if(previewURL)URL.revokeObjectURL(previewURL);previewURL=URL.createObjectURL(blob);$('photo').src=previewURL;
-  $('photoCode').textContent=code;$('photoInfo').textContent=(report.source==='manual'?'Waktu laporan manual':'Waktu otomatis')+' · GPS ± '+Math.round(pos.coords.accuracy)+' m';
+  $('photoCode').textContent=code;$('photoInfo').textContent='GPS ± '+Math.round(pos.coords.accuracy)+' m';
   $('openMap').href='https://www.openstreetmap.org/?mlat='+encodeURIComponent(lat)+'&mlon='+encodeURIComponent(lon)+'#map=17/'+lat+'/'+lon;
   $('result').hidden=false;showMessage('Foto berhasil dibuat.'+(allow&&!map?' Peta tidak dapat dimuat.':''),'success');$('result').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){showMessage(err.message||'Gagal mengambil foto.','error');}
