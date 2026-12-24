@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="Kamera GPS untuk dokumentasi SPBU 64.688.07">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Kamera GPS SPBU</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div class="identity"><img src="assets/pertamina.svg" alt="Pertamina" class="brand"><div class="identity-text"><strong>SPBU 64.688.07</strong><span>PT. TRI ASTAMI PETEOLIUM</span></div></div>
+    <button id="install" class="btn small ghost" hidden>Pasang</button>
+  </header>
+  <section class="intro"><div><p class="eyebrow">DOKUMENTASI LAPANGAN</p><h1>Kamera GPS</h1></div><div class="live-clock"><span id="today">—</span><strong id="clock">—</strong><small>WIB</small></div></section>
+  <section class="camera" aria-label="Pratinjau kamera">
+    <video id="video" autoplay muted playsinline></video>
+    <div class="camera-overlay" id="cameraOverlay">
+      <div class="camera-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></div>
+      <h2>Kamera belum aktif</h2><p>Aktifkan kamera dan lokasi untuk mulai mengambil foto.</p>
+      <button id="start" class="btn primary">Aktifkan kamera & GPS</button>
+      <label class="consent"><input type="checkbox" id="allowMap" checked> Ambil nama lokasi dan peta online</label>
+      <p class="privacy">Jika aktif, koordinat dikirim ke BigDataCloud dan OpenStreetMap saat memotret. Foto tetap di perangkat.</p>
+    </div>
+    <div class="view-top"><span class="pill" id="camStatus"><i></i> Siaga</span><button class="round" id="switch" disabled aria-label="Ganti kamera" title="Ganti kamera">↻</button></div>
+    <div class="crosshair" aria-hidden="true"></div>
+    <div class="live-overlay"><div><span class="minor">KOORDINAT</span><strong id="liveCoords">Belum tersedia</strong></div><div class="compass-chip"><div class="compass"><span>U</span><i id="needle"></i></div><strong id="liveHeading">—</strong></div></div>
+  </section>
+  <section class="sensor-row">
+    <div class="sensor"><span>GPS</span><strong id="gpsState">Belum aktif</strong><small id="gpsDetails">Izinkan akses lokasi</small></div>
+    <div class="sensor"><span>KOMPAS</span><strong id="compassState">Belum aktif</strong><small id="compassDetails">Sensor arah perangkat</small></div>
+  </section>
+  <section class="panel">
+    <div class="section-title"><h2>Tanggal & waktu</h2><span class="status-badge" id="modeBadge">Otomatis</span></div>
+    <div class="segmented" role="group" aria-label="Mode tanggal"><button id="autoMode" class="selected" aria-pressed="true">Otomatis</button><button id="manualMode" aria-pressed="false">Manual</button></div>
+    <div id="manualFields" class="fields" hidden>
+      <label>Tanggal laporan<input id="reportDate" type="date"></label>
+      <label>Jam laporan (WIB)<input id="reportTime" type="time" step="1"></label>
+    </div>
+    <p class="note" id="modeNote">Tanggal dan waktu mengikuti jam perangkat. Hari ditentukan otomatis.</p>
+  </section>
+  <div class="message" id="message" role="status" aria-live="polite">Aktifkan kamera dan GPS untuk mulai.</div>
+  <div class="actions">
+    <button id="refreshGps" class="btn secondary" disabled>Perbarui GPS</button>
+    <button id="shutter" class="capture" disabled aria-label="Ambil foto"><span></span></button>
+    <button id="enableCompass" class="btn secondary" disabled>Kompas</button>
+  </div>
+  <p class="capture-label">Ambil foto</p>
+  <section id="result" class="panel result" hidden>
+    <div class="section-title"><h2>Hasil foto</h2><span class="status-badge">Tersedia</span></div>
+    <img id="photo" alt="Foto hasil kamera dengan informasi GPS" class="photo">
+    <div class="result-data"><strong id="photoCode"></strong><span id="photoInfo"></span></div>
+    <div class="result-buttons"><button id="download" class="btn primary">Simpan foto</button><button id="share" class="btn secondary">Bagikan</button></div>
+    <button id="downloadProof" class="btn secondary full">Simpan data pemeriksaan (.json)</button>
+    <a id="openMap" class="map-link" target="_blank" rel="noopener">Lihat titik pada peta ↗</a>
+  </section>
+  <details class="panel verify">
+    <summary>Periksa integritas foto <span>⌄</span></summary>
+    <p class="note">Pilih foto asli dari aplikasi dan file JSON pasangannya. Pemeriksaan membandingkan hash SHA-256; tidak membuktikan GPS atau jam perangkat tidak dipalsukan.</p>
+    <label>File foto<input id="checkImage" type="file" accept="image/jpeg,image/*"></label>
+    <label>File data pemeriksaan<input id="checkJson" type="file" accept=".json,application/json"></label>
+    <button id="verifyBtn" class="btn secondary full">Periksa file</button><p id="verifyMessage" role="status" class="note"></p>
+  </details>
+  <footer><p>Dokumentasi internal · Data GPS mengikuti sensor perangkat.</p><p>Peta: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Laporkan masalah peta</a>. Nama lokasi: BigDataCloud.</p></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

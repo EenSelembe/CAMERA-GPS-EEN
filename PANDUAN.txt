@@ -1,0 +1,63 @@
+KAMERA GPS — SPBU 64.688.07
+PT. TRI ASTAMI PETEOLIUM
+
+CARA PASANG (GITHUB PAGES)
+1. Ekstrak ZIP. Buat repository GitHub baru khusus Kamera GPS.
+2. Upload isi ZIP (index.html, style.css, app.js, manifest.webmanifest,
+   sw.js, folder assets, dan file lainnya) ke direktori utama repository.
+   Jangan hapus file proyek lain yang sudah ada.
+3. Di Settings > Pages, pilih Deploy from a branch, main, /(root), Save.
+4. Tunggu situs HTTPS tersedia, lalu buka URL GitHub Pages di Chrome HP.
+5. Pilih Pasang jika muncul, atau menu ⋮ > Tambahkan ke layar utama /
+   Instal aplikasi (nama opsi dapat berbeda menurut versi Chrome).
+6. Aktifkan kamera, lokasi presisi, dan sensor kompas jika tersedia.
+
+PENGGUNAAN
+- Tekan "Aktifkan kamera & GPS". Tunggu status GPS menunjukkan ± ... m.
+- Opsi tanggal/waktu Otomatis mengikuti jam perangkat (WIB/Pontianak).
+- Untuk laporan bertanggal/jam tertentu, pilih Manual sebelum mengambil
+  foto. Hari mengikuti tanggal yang dipilih. Tanggal pengambilan asli
+  (jam perangkat) ditampilkan bersama label yang menunjukkan waktu manual.
+- Tekan tombol bulat merah. Foto ditangkap langsung dari kamera perangkat.
+- Foto JPEG berisi logo, nama SPBU, perusahaan, tanggal, jam, hari,
+  koordinat GPS, estimasi akurasi, nama area lokasi, peta dengan pin,
+  kompas dan ID foto.
+- Simpan foto ke HP atau bagikan; simpan JSON pasangannya jika perlu
+  memeriksa apakah byte foto berubah. Simpan keduanya di tempat aman.
+- Menu "Periksa integritas foto" membandingkan nilai SHA-256 foto dan
+  metadata dengan JSON. Perubahan atau kompresi oleh aplikasi berbagi
+  akan menghasilkan hash berbeda.
+- Perkiraan GPS bukan jaminan lokasi tepat. Aplikasi tidak menjamin
+  100% akurasi, keaslian waktu/perangkat, atau sensor bebas spoofing.
+  Hash SHA-256 bukan tanda tangan digital server. File JSON bisa dibuat
+  ulang/diubah oleh pihak yang mengendalikan perangkat; waktu asli
+  bersumber dari jam perangkat, bukan server waktu terpercaya.
+- Kompas menampilkan arah lensa jika data sensor absolut tersedia,
+  atau arah atas perangkat sebagai alternatif yang diberi label.
+  Tanpa dukungan sensor/izin, arah ditampilkan tidak tersedia.
+- Nama lokasi hasil geocoding adalah perkiraan area, bukan alamat
+  jalan yang pasti. Tidak mengarang data jika sensor atau jaringan gagal.
+- Peta dan nama area memerlukan internet. Pilihan aktif / nonaktif pada
+  layar pembuka. Jika aktif, koordinat GPS saat mengambil foto dikirim
+  ke BigDataCloud dan OpenStreetMap. Foto tidak dikirim ke server.
+  Saat offline setelah pemasangan, kamera/GPS dapat bekerja jika
+  perangkat menyediakan sensor dan izin, tetapi peta/alamat mungkin gagal.
+- Ditujukan untuk dokumentasi internal ringan. Jangan gunakan server
+  peta publik untuk unduhan massal atau penggunaan berat. Untuk skala
+  besar, gunakan layanan tile dengan kuota yang sesuai.
+
+SUMBER
+Logo Pertamina: https://commons.wikimedia.org/wiki/File:Pertamina_Logo.svg
+Pemilik merek: Pertamina.
+Peta: © OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+Kebijakan tile: https://operations.osmfoundation.org/policies/tiles/
+Nama area lokasi: BigDataCloud, reverse-geocode-client, dari lokasi
+terbaru perangkat yang memanggil API, dengan persetujuan pengguna:
+https://www.bigdatacloud.com/docs/article/fair-use-policy-for-free-client-side-reverse-geocoding-api
+
+PENGUJIAN
+Sintaks JavaScript dan alur penangkapan simulasi, waktu manual/otomatis,
+peta dengan tile simulasi, hash, dan deteksi perubahan byte diuji.
+Pengujian kamera/sensor pada HP asli dan koneksi layanan peta/alamat
+secara langsung masih perlu dilakukan setelah aplikasi dipasang.
